@@ -1,0 +1,24 @@
+# Giữ máy chủ "thức" trong giờ làm việc (6h–21h giờ Việt Nam): gọi app mỗi 15 phút.
+# Vercel Hobby / Supabase Free cho máy chủ ngủ khi vắng người → lượt mở đầu chậm 2–3 giây.
+# Kho công khai nên GitHub Actions miễn phí, không tính vào quota của kho riêng tư.
+# Lưu ý: GitHub tự tắt lịch nếu kho không có hoạt động 60 ngày → vào Actions bật lại.
+name: Giữ máy chủ thức
+
+on:
+  schedule:
+    - cron: "*/15 23,0-13 * * *" # 23h–13h59 UTC = 6h–20h59 giờ Việt Nam
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    strategy:
+      matrix:
+        url:
+          - https://ql-bai-xe.vercel.app
+    steps:
+      - name: Gọi app
+        run: |
+          curl -fsS --max-time 30 "${{ matrix.url }}/api/health" || true
+          curl -fsS --max-time 30 -o /dev/null "${{ matrix.url }}/login" || true
